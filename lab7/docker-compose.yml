@@ -1,0 +1,86 @@
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-lab7}
+      POSTGRES_USER: ${POSTGRES_USER:-lab7}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-lab7}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./db/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - lab7-network
+
+  service1:
+    image: lr7-service:latest
+    build:
+      context: .
+      dockerfile: Dockerfile
+    environment: &service-environment
+      INSTANCE_ID: instance-1
+      PORT: "5001"
+      COUNT_STORAGE: ${COUNT_STORAGE:-postgres}
+      DB_HOST: postgres
+      DB_PORT: "5432"
+      DB_NAME: ${POSTGRES_DB:-lab7}
+      DB_USER: ${POSTGRES_USER:-lab7}
+      DB_PASSWORD: ${POSTGRES_PASSWORD:-lab7}
+      JOB_LOCK_KEY: "7001"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - lab7-network
+
+  service2:
+    image: lr7-service:latest
+    environment:
+      <<: *service-environment
+      INSTANCE_ID: instance-2
+      PORT: "5002"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - lab7-network
+
+  service3:
+    image: lr7-service:latest
+    environment:
+      <<: *service-environment
+      INSTANCE_ID: instance-3
+      PORT: "5003"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - lab7-network
+
+  load_balancer:
+    image: lr7-load-balancer:latest
+    build:
+      context: .
+      dockerfile: Dockerfile.lb
+    environment:
+      PORT: "8000"
+      INSTANCES: http://service1:5001,http://service2:5002,http://service3:5003
+    ports:
+      - "8000:8000"
+    depends_on:
+      - service1
+      - service2
+      - service3
+    networks:
+      - lab7-network
+
+volumes:
+  postgres_data:
+
+networks:
+  lab7-network:
+    driver: bridge

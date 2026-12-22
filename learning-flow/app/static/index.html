@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Курс — корпоративное обучение</title>
+<link rel="stylesheet" href="/static/style.css">
+<script defer src="/static/app.js"></script>
+</head>
+<body>
+<div class="shell">
+<aside class="sidebar">
+  <div class="brand"><div class="logo">к.</div><div><strong>курс</strong><span>корпоративное обучение</span></div></div>
+  <div class="nav-head">РАБОЧЕЕ ПРОСТРАНСТВО</div>
+  <button id="nav-all" class="nav-item active"><span class="nav-icon">▤</span> Все заявки</button>
+  <button id="nav-queue" class="nav-item"><span class="nav-icon">◷</span> Моя очередь <span id="queue-count" class="nav-count">0</span></button>
+  <button id="nav-flow" class="nav-item"><span class="nav-icon">⇄</span> Схема процесса</button>
+  <div class="nav-head secondary">ИНСТРУМЕНТЫ</div>
+  <a class="nav-item" href="/docs" target="_blank"><span class="nav-icon">⌘</span> API / Swagger </a>
+  <div class="sidebar-bottom"><span id="health-dot" class="dot"></span><span id="health-label">Проверка подключения...</span><p>Учебный проект · вариант 10</p></div>
+</aside>
+<main>
+<header class="topbar">
+  <div class="crumb">Рабочее пространство <span>/</span> <b id="breadcrumb">Заявки</b></div>
+  <div class="role-area"><label>Роль <select id="role">
+    <option value="employee">Сотрудник</option><option value="manager">Руководитель</option>
+    <option value="hr">HR-отдел</option><option value="center">Учебный центр</option><option value="system">Система</option>
+  </select></label><label>Исполнитель <input id="actor" maxlength="130" value="Алексей Морозов"></label></div>
+</header>
+<section id="content" class="content" aria-live="polite"></section>
+</main>
+</div>
+<dialog id="modal"><form id="modal-form"><div class="modal-header"><div><div id="modal-kicker" class="eyebrow"></div><h2 id="modal-title"></h2></div><button class="icon-button" id="close-modal" type="button" aria-label="Закрыть">×</button></div><div id="modal-body"></div><div class="modal-footer"><button class="button ghost" id="cancel-modal" type="button">Отмена</button><button class="button primary" id="modal-submit" type="submit">Сохранить</button></div></form></dialog>
+<div id="toast" role="status"></div>
+</body>
+</html>

@@ -1,0 +1,17 @@
+﻿Текущее состояние;Действие;Роль;Условие;Новое состояние
+—;create;employee;Корректные обязательные поля;draft
+draft;submit;employee;—;manager_review
+draft;cancel;employee;—;cancelled
+manager_review;approve;manager;cost <= budget;parallel_review
+manager_review;request_revision;manager;—;revision
+manager_review;reject;manager;—;rejected
+manager_review;expire;system;Таймер 3 дня (ручная имитация);expired
+revision;resubmit;employee;Корректные изменённые поля;manager_review
+revision;cancel;employee;—;cancelled
+parallel_review;check_eligibility;hr;hr_result=NULL, center_result=NULL;parallel_review
+parallel_review;check_eligibility;hr;hr_result=NULL, center_result задан;checked
+parallel_review;check_availability;center;center_result=NULL, hr_result=NULL;parallel_review
+parallel_review;check_availability;center;center_result=NULL, hr_result задан;checked
+checked;schedule;system;hr_result=eligible и center_result=available;scheduled
+checked;reject_checks;system;hr_result=ineligible или center_result=unavailable;rejected
+scheduled;complete;hr;—;completed

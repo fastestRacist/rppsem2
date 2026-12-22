@@ -1,0 +1,29 @@
+digraph Training {
+  graph [rankdir=TB, bgcolor="white", fontname="DejaVu Sans", nodesep=0.4, ranksep=0.65, splines=polyline, pad=0.2];
+  node [shape=box, style="rounded,filled", fillcolor="#edf4ed", color="#476958", fontname="DejaVu Sans", fontsize=13, margin="0.14,0.1"];
+  edge [fontname="DejaVu Sans", fontsize=11, color="#415f50", fontcolor="#314038", arrowsize=0.75];
+  start [shape=circle, label="", width=0.22, height=0.22, fillcolor="#244b39", fixedsize=true];
+  draft [label="draft\nЧерновик"]; manager_review [label="manager_review\nСогласование"]; revision [label="revision\nДоработка"];
+  parallel_review [label="parallel_review\nДве проверки"]; checked [label="checked\nПроверки завершены"];
+  scheduled [label="scheduled\nЗапланировано"];
+  completed [label="completed\nЗавершено", fillcolor="#d5ecd6", peripheries=2];
+  rejected [label="rejected\nОтказано", fillcolor="#fae8e3", peripheries=2];
+  cancelled [label="cancelled\nОтменено", fillcolor="#f0f0f0", peripheries=2];
+  expired [label="expired\nСрок истёк", fillcolor="#faebd4", peripheries=2];
+  start -> draft [label="create"];
+  draft -> manager_review [label="submit"];
+  draft -> cancelled [label="cancel"];
+  manager_review -> revision [label="request_revision", constraint=false];
+  revision -> manager_review [label="resubmit\n[данные корректны]"];
+  revision -> cancelled [label="cancel", constraint=false];
+  manager_review -> parallel_review [label="approve\n[cost ≤ budget]"];
+  manager_review -> rejected [label="reject", constraint=false];
+  manager_review -> expired [label="expire\n[таймер 3 дня]", constraint=false];
+  parallel_review -> parallel_review [label="check_eligibility [hr=NULL, center=NULL]\ncheck_availability [center=NULL, hr=NULL]"];
+  parallel_review -> checked [label="check_eligibility [hr=NULL, center задан]\ncheck_availability [center=NULL, hr задан]"];
+  checked -> scheduled [label="schedule\n[обе проверки +]"];
+  checked -> rejected [label="reject_checks\n[хотя бы одна −]"];
+  scheduled -> completed [label="complete"];
+  {rank=same; manager_review; revision; expired}
+  {rank=same; completed; rejected}
+}
